@@ -1,0 +1,35 @@
+name: pre-commit
+
+env:
+  PREK_VERSION: 0.5.2
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.1.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            prek.toml
+            pyproject.toml
+            uv.lock
+      - name: Configure GitHub access for private dependencies
+        env:
+          PRIVATE_REPO_TOKEN: ${{ secrets.DOVETAIL_READ_PAT }}
+        run: |
+          if [ -n "$PRIVATE_REPO_TOKEN" ]; then
+            git config --global url."https://x-access-token:${PRIVATE_REPO_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/prek
+          key: prek-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PREK_VERSION }}-${{ hashFiles('prek.toml') }}
+      - name: Run prek
+        run: uvx prek==${{ env.PREK_VERSION }} --all-files
