@@ -18,15 +18,6 @@ jobs:
           enable-cache: true
           cache-dependency-glob: |
             prek.toml
-            pyproject.toml
-            uv.lock
-      - name: Configure GitHub access for private dependencies
-        env:
-          PRIVATE_REPO_TOKEN: ${{ secrets.DOVETAIL_READ_PAT }}
-        run: |
-          if [ -n "$PRIVATE_REPO_TOKEN" ]; then
-            git config --global url."https://x-access-token:${PRIVATE_REPO_TOKEN}@github.com/".insteadOf "https://github.com/"
-          fi
       - uses: actions/cache@v6
         with:
           path: ~/.cache/prek
