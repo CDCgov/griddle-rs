@@ -13,14 +13,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.1.0
+      - uses: actions/cache@v6
+        id: prek-binary
         with:
-          enable-cache: true
-          cache-dependency-glob: |
-            prek.toml
+          path: ~/.cargo/bin/prek
+          key: prek-binary-${{ runner.os }}-${{ runner.arch }}-${{ env.PREK_VERSION }}
+      - name: Install prek
+        if: steps.prek-binary.outputs.cache-hit != 'true'
+        run: cargo install --locked prek --version "${{ env.PREK_VERSION }}"
       - uses: actions/cache@v6
         with:
           path: ~/.cache/prek
           key: prek-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PREK_VERSION }}-${{ hashFiles('prek.toml') }}
       - name: Run prek
-        run: uvx prek==${{ env.PREK_VERSION }} --all-files
+        run: prek --all-files
