@@ -1,0 +1,31 @@
+name: pre-commit
+
+env:
+  PREK_VERSION: 0.5.2
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache prek binary
+        uses: actions/cache@v6
+        id: prek-binary
+        with:
+          path: ~/.cargo/bin/prek
+          key: prek-binary-${{ runner.os }}-${{ runner.arch }}-${{ env.PREK_VERSION }}
+      - name: Install prek
+        if: steps.prek-binary.outputs.cache-hit != 'true'
+        run: cargo install --locked prek --version "${{ env.PREK_VERSION }}"
+      - name: Cache prek dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/prek
+          key: prek-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.PREK_VERSION }}-${{ hashFiles('prek.toml') }}
+      - name: Run prek
+        run: prek --all-files
