@@ -44,7 +44,9 @@ use std::ops::{Add, AddAssign, Mul};
 pub use griddler_macros::struct_product;
 
 /// An owned collection of specifications ("specs") that can be concatenated or
-/// Cartesian-multiplied. The crucial operations are [Add] and [Mul].
+/// Cartesian-multiplied. The crucial trait implementations are
+/// [Add](Experiment#impl-Add-for-Experiment\<T\>)
+/// and [Mul](Experiment#impl-Mul-for-Experiment\<T,U\>).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Experiment<T>(Vec<T>);
 
