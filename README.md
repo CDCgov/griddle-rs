@@ -1,10 +1,11 @@
 # griddle-rs
 
-## Overview
+An experimental Rust implementation of "griddle" concepts.
+See the [Python implementation](https://github.com/CDCgov/pygriddler) for the motivation and conceptual framework.
 
-"Griddles" of parameters
-
-### What it looks like
+The Python implementation originally focused on parsing a YAML "griddle" into per-simulation JSONs, then moved into supporting in-Python manipulation of "experiments."
+This implementation starts with in-Rust construction of experiments.
+Because the griddle logic involves Cartesian products, we need a Rust macro to convert between concrete types.
 
 ```rust
 use griddler::{struct_product, Experiment};
@@ -62,20 +63,13 @@ impl From<((A, B), C)> for P {
 }
 ```
 
-### How it works
-
-The `struct_product!` macro defines the product struct type, which has fields from all its constituent struct types.
-In this example, `P` has fields `a1`, `a2`, `b`, and `c`.
-We only support named fields.
-No generic parameters, no repeated names.
-
-The macro also implement the [From](https://doc.rust-lang.org/std/convert/trait.From.html) trait, so that the nested type `((A, B), C)`, made by the product `A * B * C`, can be converted into type `P` with `P::from` or `Into::into`.
-
-The `pub` in `pub product` makes the struct `P` and all its fields public.
-
 ## Getting started
 
-TBD
+```bash
+cargo add --git https://github.com/cdcent/griddle-rs griddler
+```
+
+- Read the online documentation
 
 ## Admins
 
