@@ -1,4 +1,4 @@
-name: pre-commit
+name: prek
 
 env:
   PREK_VERSION: 0.5.2
@@ -9,7 +9,7 @@ on:
     branches: [main]
 
 jobs:
-  pre-commit:
+  prek:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

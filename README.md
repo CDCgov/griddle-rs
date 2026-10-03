@@ -4,6 +4,75 @@
 
 "Griddles" of parameters
 
+### What it looks like
+
+```rust
+use griddler::{struct_product, Experiment};
+
+struct_product! {
+    #[derive(Clone)]
+    struct A {
+        a1: usize,
+        a2: usize,
+    }
+    #[derive(Clone)]
+    struct B {
+        b: f64,
+    }
+    #[derive(Clone)]
+    struct C {
+        c: String,
+    }
+
+    pub product P;
+}
+
+fn get_param_sets() -> Vec<P> {
+    // multiplication produces a complicated, nested type
+    let my_experiment: Experiment<((A, B), C)> = Experiment::from(vec![A { a1: 0, a2: 1 }])
+        * Experiment::from(vec![B { b: 2.0 }])
+        * Experiment::from(vec![C {
+            c: String::from("three"),
+        }]);
+
+    // convert the nested product type ((A, B), C) into P
+    my_experiment.into_iter().map(P::from).collect()
+}
+```
+
+The `struct_product!` macro expands the `pub product` line to a product struct and a `From` implementation:
+
+```rust
+pub struct P {
+    pub a1: usize,
+    pub a2: usize,
+    pub b: f64,
+    pub c: String,
+}
+
+impl From<((A, B), C)> for P {
+    fn from(((a, b), c): ((A, B), C)) -> P {
+        P {
+            a1: a.a1,
+            a2: a.a2,
+            b: b.b,
+            c: c.c,
+        }
+    }
+}
+```
+
+### How it works
+
+The `struct_product!` macro defines the product struct type, which has fields from all its constituent struct types.
+In this example, `P` has fields `a1`, `a2`, `b`, and `c`.
+We only support named fields.
+No generic parameters, no repeated names.
+
+The macro also implement the [From](https://doc.rust-lang.org/std/convert/trait.From.html) trait, so that the nested type `((A, B), C)`, made by the product `A * B * C`, can be converted into type `P` with `P::from` or `Into::into`.
+
+The `pub` in `pub product` makes the struct `P` and all its fields public.
+
 ## Getting started
 
 TBD

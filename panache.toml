@@ -4,6 +4,7 @@ flavor = "gfm"
 wrap = "sentence"
 
 [formatters]
+rust = "rustfmt"
 
 [linters]
 

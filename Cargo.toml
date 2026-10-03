@@ -4,3 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+griddler-macros = { path = "griddler-macros" }
+
+[workspace]
+members = ["griddler-macros"]
+resolver = "3"
+
+[lib]
+path = "src/lib.rs"
