@@ -7,36 +7,53 @@ The Python implementation originally focused on parsing a YAML "griddle" into pe
 This implementation starts with in-Rust construction of experiments.
 Because the griddle logic involves Cartesian products, we need a Rust macro to convert between concrete types.
 
+## Use case
+
+The idea behind `griddler` is that your simulation function takes some struct of parameters, and you want to build up a collection of parameter structs by taking unions and Cartesian products of subsets of those parameters.
+
+For example, say you're running an SIR ODE with an intervention.
+You want to vary $R_0$ and the mean infectious period $1/\gamma$ over a grid, and also have some fixed parameters, like population size and duration of simulation.
+
+You could generate the struct of parameters procedurally, with nested loops.
+`griddler` allows a declarative approach:
+
 ```rust
 use griddler::{struct_product, Experiment};
+
+// the simulation function takes a struct with fields:
+// brn, gamma, population_size, simulation_duration
 
 struct_product! {
     #[derive(Clone)]
     struct A {
-        a1: usize,
-        a2: usize,
+        brn: f64, // basic reproduction number
     }
     #[derive(Clone)]
     struct B {
-        b: f64,
+        gamma: f64
     }
     #[derive(Clone)]
     struct C {
-        c: String,
+        population_size: f64,
+        simulation_duration: f64,
     }
 
     pub product P;
 }
 
-fn get_param_sets() -> Vec<P> {
-    // multiplication produces a complicated, nested type
-    let my_experiment: Experiment<((A, B), C)> = Experiment::from(vec![A { a1: 0, a2: 1 }])
-        * Experiment::from(vec![B { b: 2.0 }])
-        * Experiment::from(vec![C {
-            c: String::from("three"),
-        }]);
+fn make_parameters() -> Vec<P> {
+    let As = vec![0.9, 1.0, 1.1].map(|brn| A { brn });
+    let Bs = vec![1.0, 2.0].map(|gamma| B { gamma });
+    let Cs = vec![C {
+        population_size: 1.0,
+        simulation_duration: 100.0,
+    }];
 
-    // convert the nested product type ((A, B), C) into P
+    let my_experiment = Experiment::from(As) * Experiment::from(Bs) * Experiment::from(Cs);
+
+    // multiplication produces a complicated, nested type:
+    // `my_experiment` is of type `Experiment<((A, B), C)>`
+    // convert that complicated type into the "product" P
     my_experiment.into_iter().map(P::from).collect()
 }
 ```
@@ -45,19 +62,19 @@ The `struct_product!` macro expands the `pub product` line to a product struct a
 
 ```rust
 pub struct P {
-    pub a1: usize,
-    pub a2: usize,
-    pub b: f64,
-    pub c: String,
+    pub brn: f64,
+    pub gamma: f64,
+    pub population_size: f64,
+    pub simulation_duration: f64,
 }
 
 impl From<((A, B), C)> for P {
     fn from(((a, b), c): ((A, B), C)) -> P {
         P {
-            a1: a.a1,
-            a2: a.a2,
-            b: b.b,
-            c: c.c,
+            brn: a.brn,
+            gamma: b.gamma,
+            population_size: c.population_size,
+            simulation_duration: c.simulation_duration,
         }
     }
 }
@@ -69,7 +86,7 @@ impl From<((A, B), C)> for P {
 cargo add --git https://github.com/cdcent/griddle-rs griddler
 ```
 
-- Read the online documentation
+Read the [docs](https://redesigned-carnival-wn77m6k.pages.github.io/).
 
 ## Admins
 

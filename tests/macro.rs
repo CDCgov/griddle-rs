@@ -2,18 +2,17 @@ use griddler::{Experiment, struct_product};
 
 struct_product! {
     #[derive(Clone)]
-    pub struct A {
-        a: usize
+    struct A {
+        brn: f64,
     }
-
     #[derive(Clone)]
     struct B {
-        b: usize
+        gamma: f64
     }
-
     #[derive(Clone)]
-    pub struct C {
-        c: String
+    struct C {
+        population_size: f64,
+        simulation_duration: f64,
     }
 
     pub product P;
@@ -21,22 +20,40 @@ struct_product! {
 
 #[test]
 fn product_converts_with_from() {
-    let experiment = Experiment::new(vec![A { a: 1 }])
-        * Experiment::new(vec![B { b: 2 }])
-        * Experiment::new(vec![C {
-            c: String::from("three"),
-        }]);
+    let brns: Vec<A> = vec![0.9, 1.0, 1.1]
+        .into_iter()
+        .map(|brn| A { brn })
+        .collect();
+    let gammas: Vec<B> = vec![1.0, 2.0]
+        .into_iter()
+        .map(|gamma| B { gamma })
+        .collect();
+    let fixed = vec![C {
+        population_size: 1.0,
+        simulation_duration: 100.0,
+    }];
 
-    let products: Vec<P> = experiment.into_iter().map(Into::into).collect();
+    let my_experiment = Experiment::from(brns) * Experiment::from(gammas) * Experiment::from(fixed);
 
-    assert_eq!(products.len(), 1);
-    assert_eq!(products[0].a, 1);
-    assert_eq!(products[0].b, 2);
-    assert_eq!(products[0].c, "three");
+    let products: Vec<P> = my_experiment.into_iter().map(P::from).collect();
+
+    assert_eq!(products.len(), 3 * 2);
+    assert_eq!(products[0].brn, 0.9);
+    assert_eq!(products[0].gamma, 1.0);
+    assert_eq!(products[0].population_size, 1.0);
+    assert_eq!(products[0].simulation_duration, 100.0);
+
+    assert_eq!(products[1].brn, 0.9);
+    assert_eq!(products[1].gamma, 2.0);
+    assert_eq!(products[1].population_size, 1.0);
+    assert_eq!(products[1].simulation_duration, 100.0);
+
+    assert_eq!(products[2].brn, 1.0);
+    assert_eq!(products[2].gamma, 1.0);
 }
 
 #[test]
 fn fields_are_public() {
-    let value = A { a: 4 };
-    assert_eq!(value.a, 4);
+    let value = A { brn: 1.0 };
+    assert_eq!(value.brn, 1.0);
 }
