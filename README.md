@@ -1,7 +1,7 @@
-# griddle-rs
+# griddler
 
-An experimental Rust implementation of "griddle" concepts.
-See the [Python implementation](https://github.com/CDCgov/pygriddler) for the motivation and conceptual framework.
+`griddler` is an experimental Rust implementation of "griddle" concepts.
+See the Python implementation [`pygriddler`](https://github.com/CDCgov/pygriddler) for the motivation and conceptual framework.
 
 The Python implementation originally focused on parsing a YAML "griddle" into per-simulation JSONs, then moved into supporting in-Python manipulation of "experiments."
 This implementation starts with in-Rust construction of experiments.
