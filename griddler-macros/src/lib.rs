@@ -43,8 +43,8 @@ impl Parse for ProductInput {
 
 /// Declares constituent structs and a named product struct.
 ///
-/// The product uses declaration order and implements `From` for the corresponding
-/// left-nested tuple.
+/// The product uses declaration order and provides a lazy conversion from the
+/// corresponding Cartesian product experiment.
 ///
 /// The syntax is:
 /// - One or more struct declarations, which can be public or private.
@@ -56,8 +56,9 @@ impl Parse for ProductInput {
 /// ```
 ///
 /// Note that:
-/// - The order of the structs determines the `From` implementation of the product.
-///   For structs `A`, `B`, `C`, declared in that order, the product will implement `From<((A, B), C)>`.
+/// - The order of the structs determines the factors accepted by `P::from`.
+///   For structs `A`, `B`, `C`, declared in that order, pass a product of
+///   `Experiment<A>`, `Experiment<B>`, and `Experiment<C>`.
 /// - A public product will have all public fields.
 /// - You probably want to implement `Clone` for each struct.
 #[proc_macro]
@@ -178,11 +179,13 @@ fn expand(mut input: ProductInput) -> Result<proc_macro2::TokenStream> {
             #(#product_fields,)*
         }
 
-        impl ::core::convert::From<#nested_type> for #product_name {
-            fn from(#nested_pattern: #nested_type) -> Self {
-                Self {
+        impl #product_name {
+            #product_visibility fn from(
+                experiment: ::griddler::Experiment<#nested_type>,
+            ) -> ::griddler::Experiment<Self> {
+                experiment.map(|#nested_pattern| Self {
                     #(#field_moves,)*
-                }
+                })
             }
         }
     })

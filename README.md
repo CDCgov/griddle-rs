@@ -41,24 +41,40 @@ struct_product! {
     pub product P;
 }
 
-fn make_parameters() -> Vec<P> {
+fn make_parameters() -> Experiment<P> {
     let As = vec![0.9, 1.0, 1.1].map(|brn| A { brn });
     let Bs = vec![1.0, 2.0].map(|gamma| B { gamma });
-    let Cs = vec![C {
+    let Cs = C {
         population_size: 1.0,
         simulation_duration: 100.0,
-    }];
+    };
 
-    let my_experiment = Experiment::from(As) * Experiment::from(Bs) * Experiment::from(Cs);
+    let my_experiment = Experiment::from(As) * Experiment::from(Bs) * Experiment::from_one(Cs);
 
-    // multiplication produces a complicated, nested type:
-    // `my_experiment` is of type `Experiment<((A, B), C)>`
-    // convert that complicated type into the "product" P
-    my_experiment.into_iter().map(P::from).collect()
+    P::from(my_experiment)
 }
 ```
 
-The `struct_product!` macro expands the `pub product` line to a product struct and a `From` implementation:
+Most callers consume the lazy experiment directly, e.g., when dispatching work:
+
+```rust
+for parameter_set in make_parameters() {
+    // Dispatch one simulation with parameter_set.
+}
+```
+
+Materialize only when a caller needs every parameter set in memory:
+
+```rust
+let parameter_sets: Vec<P> = make_parameters().collect();
+```
+
+`Experiment` evaluates lazily and can be replayed.
+`+` concatenates plans, `*` plans a Cartesian product, and `P::from` converts that product to `P` without materializing intermediate values.
+Add two identically shaped product experiments before passing them to `P::from`.
+
+The `struct_product!` macro no longer implements the standard `From` trait.
+It expands the `pub product` line to a product struct and an inherent lazy conversion:
 
 ```rust
 pub struct P {
@@ -68,14 +84,14 @@ pub struct P {
     pub simulation_duration: f64,
 }
 
-impl From<((A, B), C)> for P {
-    fn from(((a, b), c): ((A, B), C)) -> P {
-        P {
+impl P {
+    pub fn from(experiment: Experiment<((A, B), C)>) -> Experiment<P> {
+        experiment.map(|((a, b), c)| P {
             brn: a.brn,
             gamma: b.gamma,
             population_size: c.population_size,
             simulation_duration: c.simulation_duration,
-        }
+        })
     }
 }
 ```
