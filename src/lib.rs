@@ -7,15 +7,15 @@
 //! # Usage guide
 //!
 //! A product declaration names the final flat parameter struct. Each
-//! `#[from(Name)]` marker starts a constituent group; subsequent fields belong
+//! `#[factor(Name)]` marker starts a constituent group; subsequent fields belong
 //! to that group until the next marker:
 //!
 //! ```text
 //! #[product]
 //! struct Parameters {
-//!     #[from(R0)]
+//!     #[factor(R0)]
 //!     r0: f64,
-//!     #[from(Fixed)]
+//!     #[factor(Fixed)]
 //!     population_size: usize,
 //!     simulation_duration: f64,
 //! }

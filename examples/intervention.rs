@@ -3,26 +3,26 @@ use griddler::{Experiment, product};
 #[derive(Debug, PartialEq)]
 #[product]
 struct Intervention {
-    #[from(StartTime)]
+    #[factor(StartTime)]
     start_time: f64,
 
-    #[from(Efficacy)]
+    #[factor(Efficacy)]
     efficacy: f64,
 }
 
 #[derive(Debug, PartialEq)]
 #[product]
 struct Parameters {
-    #[from(R0)]
+    #[factor(R0)]
     r0: f64,
 
-    #[from(Gamma)]
+    #[factor(Gamma)]
     gamma: f64,
 
-    #[from(InterventionChoice)]
+    #[factor(InterventionChoice)]
     intervention: Option<Intervention>,
 
-    #[from(Fixed)]
+    #[factor(Fixed)]
     population_size: f64,
     simulation_duration: f64,
 }

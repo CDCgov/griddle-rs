@@ -3,13 +3,13 @@ use griddler::{Experiment, Product, product};
 #[derive(Debug, PartialEq)]
 #[product]
 pub struct Parameters {
-    #[from(R0, derives(Debug, PartialEq))]
+    #[factor(R0, derives(Debug, PartialEq))]
     pub r0: f64,
 
-    #[from(Gamma)]
+    #[factor(Gamma)]
     pub gamma: f64,
 
-    #[from(Fixed1)]
+    #[factor(Fixed1)]
     pub population_size: usize,
     pub simulation_duration: f64,
 }
@@ -63,26 +63,26 @@ fn multiplication_is_canonical() {
 
 #[product]
 pub struct Intervention {
-    #[from(StartTime)]
+    #[factor(StartTime)]
     pub start_time: f64,
 
-    #[from(Efficacy)]
+    #[factor(Efficacy)]
     pub efficacy: f64,
 }
 
 #[product]
 pub struct Parameters2 {
     // this name is ugly but I need to avoid conflict with the R0 above
-    #[from(R02)]
+    #[factor(R02)]
     pub r0: f64,
 
-    #[from(Gamma2)]
+    #[factor(Gamma2)]
     pub gamma: f64,
 
-    #[from(InterventionChoice)]
+    #[factor(InterventionChoice)]
     pub intervention: Option<Intervention>,
 
-    #[from(Fixed2)]
+    #[factor(Fixed2)]
     pub population_size: f64,
     pub simulation_duration: f64,
 }

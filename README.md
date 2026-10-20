@@ -25,7 +25,7 @@ Rust's strong typing makes "multiplying" sets of parameters tricky.
 
 ## Examples and guide
 
-`#[product]` defines a flat parameter struct and generates its constituent structs from grouped `#[from(...)]` field attributes.
+`#[product]` defines a flat parameter struct and generates its constituent structs from grouped `#[factor(...)]` field attributes.
 `Experiment<T>` supports union with `+`, Cartesian products with `*`, and typed conversions with `map_into()`.
 
 The complete examples are compiler-checked with `cargo test --examples`:
@@ -34,7 +34,7 @@ The [crate documentation](https://docs.rs/griddler) contains the detailed API gu
 
 ## Key details
 
-- `#[product]` and `#[from(...)]` define a "product" struct and its constituent "multiplicand" structs.
+- `#[product]` and `#[factor(...)]` define a "product" struct and its constituent "factor" structs.
 - `Experiment<T>` is a wrapper around `Vec<T>`.
 - `Experiment::<T>::from` and `.into()` construct experiments from vectors of type-`T` structs.
 - `Experiment::<T>::from_values` constructs an experiment from a vector of scalar values, for a single-field struct type `T`.

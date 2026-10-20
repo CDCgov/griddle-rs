@@ -11,12 +11,12 @@ mod kw {
     syn::custom_keyword!(derives);
 }
 
-struct FromArgs {
+struct FactorArgs {
     name: Ident,
     derives: Vec<Path>,
 }
 
-impl Parse for FromArgs {
+impl Parse for FactorArgs {
     fn parse(input: ParseStream<'_>) -> Result<Self> {
         let name = input.parse()?;
         let mut derives = Vec::new();
@@ -30,7 +30,9 @@ impl Parse for FromArgs {
                 .collect();
         }
         if !input.is_empty() {
-            return Err(input.error("expected `#[from(Name)]` or `#[from(Name, derives(...))]`"));
+            return Err(
+                input.error("expected `#[factor(Name)]` or `#[factor(Name, derives(...))]`")
+            );
         }
         Ok(Self { name, derives })
     }
@@ -44,8 +46,8 @@ struct Group {
 
 /// Defines a flat product and the constituent structs from which it can be built.
 ///
-/// A `#[from(Name)]` attribute starts a constituent group. Following fields belong
-/// to that group until another `#[from(...)]` attribute is encountered.
+/// A `#[factor(Name)]` attribute starts a constituent group. Following fields belong
+/// to that group until another `#[factor(...)]` attribute is encountered.
 #[proc_macro_attribute]
 pub fn product(_args: TokenStream, input: TokenStream) -> TokenStream {
     match expand_product(parse_macro_input!(input as ItemStruct)) {
@@ -77,7 +79,7 @@ fn expand_product(mut item: ItemStruct) -> Result<proc_macro2::TokenStream> {
     let mut current_group = None;
     let mut product_fields = Vec::new();
     for mut field in named_fields.named.clone() {
-        let marker = take_from_attribute(&mut field.attrs)?;
+        let marker = take_factor_attribute(&mut field.attrs)?;
         if let Some(args) = marker {
             if groups.iter().any(|group| group.name == args.name) {
                 return Err(Error::new_spanned(
@@ -95,7 +97,7 @@ fn expand_product(mut item: ItemStruct) -> Result<proc_macro2::TokenStream> {
         let group_index = current_group.ok_or_else(|| {
             Error::new_spanned(
                 &field,
-                "the first product field must have a `#[from(Constituent)]` attribute",
+                "the first product field must have a `#[factor(Constituent)]` attribute",
             )
         })?;
         let field_name = field.ident.clone().expect("named fields were validated");
@@ -187,10 +189,10 @@ fn expand_product(mut item: ItemStruct) -> Result<proc_macro2::TokenStream> {
     })
 }
 
-fn take_from_attribute(attrs: &mut Vec<Attribute>) -> Result<Option<FromArgs>> {
+fn take_factor_attribute(attrs: &mut Vec<Attribute>) -> Result<Option<FactorArgs>> {
     let Some(position) = attrs
         .iter()
-        .position(|attribute| attribute.path().is_ident("from"))
+        .position(|attribute| attribute.path().is_ident("factor"))
     else {
         return Ok(None);
     };

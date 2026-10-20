@@ -3,13 +3,13 @@ use griddler::{Experiment, product};
 #[derive(PartialEq, Debug)]
 #[product]
 struct Parameters {
-    #[from(R0)]
+    #[factor(R0)]
     r0: f64,
 
-    #[from(Gamma)]
+    #[factor(Gamma)]
     gamma: f64,
 
-    #[from(Fixed)]
+    #[factor(Fixed)]
     population_size: f64,
     simulation_duration: f64,
 }
