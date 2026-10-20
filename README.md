@@ -1,84 +1,6 @@
 # griddler
 
-`griddler` is an experimental Rust implementation of "griddle" concepts.
-See the Python implementation [`pygriddler`](https://github.com/CDCgov/pygriddler) for the motivation and conceptual framework.
-
-The Python implementation originally focused on parsing a YAML "griddle" into per-simulation JSONs, then moved into supporting in-Python manipulation of "experiments."
-This implementation starts with in-Rust construction of experiments.
-Because the griddle logic involves Cartesian products, we need a Rust macro to convert between concrete types.
-
-## Use case
-
-The idea behind `griddler` is that your simulation function takes some struct of parameters, and you want to build up a collection of parameter structs by taking unions and Cartesian products of subsets of those parameters.
-
-For example, say you're running an SIR ODE with an intervention.
-You want to vary $R_0$ and the mean infectious period $1/\gamma$ over a grid, and also have some fixed parameters, like population size and duration of simulation.
-
-You could generate the struct of parameters procedurally, with nested loops.
-`griddler` allows a declarative approach:
-
-```rust
-use griddler::{struct_product, Experiment};
-
-// the simulation function takes a struct with fields:
-// brn, gamma, population_size, simulation_duration
-
-struct_product! {
-    #[derive(Clone)]
-    struct A {
-        brn: f64, // basic reproduction number
-    }
-    #[derive(Clone)]
-    struct B {
-        gamma: f64
-    }
-    #[derive(Clone)]
-    struct C {
-        population_size: f64,
-        simulation_duration: f64,
-    }
-
-    pub product P;
-}
-
-fn make_parameters() -> Vec<P> {
-    let As = vec![0.9, 1.0, 1.1].map(|brn| A { brn });
-    let Bs = vec![1.0, 2.0].map(|gamma| B { gamma });
-    let Cs = vec![C {
-        population_size: 1.0,
-        simulation_duration: 100.0,
-    }];
-
-    let my_experiment = Experiment::from(As) * Experiment::from(Bs) * Experiment::from(Cs);
-
-    // multiplication produces a complicated, nested type:
-    // `my_experiment` is of type `Experiment<((A, B), C)>`
-    // convert that complicated type into the "product" P
-    my_experiment.into_iter().map(P::from).collect()
-}
-```
-
-The `struct_product!` macro expands the `pub product` line to a product struct and a `From` implementation:
-
-```rust
-pub struct P {
-    pub brn: f64,
-    pub gamma: f64,
-    pub population_size: f64,
-    pub simulation_duration: f64,
-}
-
-impl From<((A, B), C)> for P {
-    fn from(((a, b), c): ((A, B), C)) -> P {
-        P {
-            brn: a.brn,
-            gamma: b.gamma,
-            population_size: c.population_size,
-            simulation_duration: c.simulation_duration,
-        }
-    }
-}
-```
+An experimental Rust implementation of "griddle" concepts.
 
 ## Getting started
 
@@ -86,7 +8,42 @@ impl From<((A, B), C)> for P {
 cargo add --git https://github.com/cdcent/griddle-rs griddler
 ```
 
-Read the [docs](https://redesigned-carnival-wn77m6k.pages.github.io/).
+- Skim this document
+- Read the examples:
+    - [`examples/basic.rs`](examples/basic.rs)
+    - [`examples/intervention.rs`](examples/intervention.rs), with nested products
+- [crate documentation](https://redesigned-carnival-wn77m6k.pages.github.io/)
+
+## griddles: declarative parameter manipulation
+
+A "griddle" is a declarative statement of combinations of parameters, using union and product operations.
+
+The [Python implementation](https://github.com/CDCgov/pygriddler) focused on parsing a YAML "griddle" into per-simulation JSONs, then moved into supporting in-Python manipulation of "experiments."
+
+This implementation constructs experiments natively in Rust.
+Rust's strong typing makes "multiplying" sets of parameters tricky.
+
+## Examples and guide
+
+`#[product]` defines a flat parameter struct and generates its constituent structs from grouped `#[factor(...)]` field attributes.
+`Experiment<T>` supports union with `+`, Cartesian products with `*`, and typed conversions with `map_into()`.
+
+The complete examples are compiler-checked with `cargo test --examples`:
+
+The [crate documentation](https://docs.rs/griddler) contains the detailed API guide and usage notes.
+
+## Key details
+
+- `#[product]` and `#[factor(...)]` define a "product" struct and its constituent "factor" structs.
+- `Experiment<T>` is a wrapper around `Vec<T>`.
+- `Experiment::<T>::from` and `.into()` construct experiments from vectors of type-`T` structs.
+- `Experiment::<T>::from_values` constructs an experiment from a vector of scalar values, for a single-field struct type `T`.
+- `experiment.map()` transforms the values while preserving the `Experiment` wrapper.
+- `experiment.map_into()` applies a `From` conversion while preserving the wrapper.
+- `experiment.into_inner()` returns the vector of structs.
+- `Clone` is generated for constituents; additional derives can be requested.
+- Derives placed on the product struct are preserved.
+- Multiple independent products may be composed; generated names must be unique.
 
 ## Admins
 

@@ -1,7 +1,11 @@
 [tasks.test]
 description = "run unit tests"
-run = "cargo test --workspace"
+run = ["cargo test --all-targets", "cargo test --doc"]
 
 [tasks.doc]
 description = "build docs"
 run = "cargo doc --workspace --no-deps"
+
+[tasks.check]
+description = "clippy"
+run = "cargo clippy --all-targets --all-features -- -D warnings"
